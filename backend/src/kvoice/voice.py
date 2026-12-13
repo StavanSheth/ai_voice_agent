@@ -62,6 +62,7 @@ class VoiceLoop:
         if self.db:
             self.db.turn(self.sid, source, text, out, (time.perf_counter() - t0) * 1000)
         self.ui.post("events", out["events"])
+        self.ui.post("hushed", bool(out.get("hushed")))
         self.slow = self.slow or any(e["type"] == "tts_rate" for e in out["events"])
         if out["reply"]:
             self.said = " ".join(out["reply"])
@@ -85,7 +86,7 @@ class VoiceLoop:
 
     def _silence_ok(self):
         s = self.j.state(self.sid)
-        return not (s.get("ended") or self.muted or (self.player and self.player.playing) or s.get("screen") in TAP_WAIT
+        return not (s.get("ended") or s.get("hushed") or self.muted or (self.player and self.player.playing) or s.get("screen") in TAP_WAIT
                     or s.get("step") in TAP_STEPS or s.get("pending") == self.j.line("wait"))
 
     def _hotwords(self):

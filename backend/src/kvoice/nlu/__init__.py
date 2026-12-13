@@ -7,7 +7,7 @@ from rapidfuzz import fuzz, process
 from kvoice.core.pii import is_sensitive
 
 RULES = [
-    ("hush", r"^\W*(stop|stop it|stop talking|ruko|ruk jao|chup|chup karo|be quiet|shut up|shh+)\W*$"),
+    ("hush", r"^\W*(please )?(stop|stopping|stop it|stop please|stop talking|pause|ruko|ruk jao|chup|chup karo|be quiet|shut up|shh+)\W*$"),
     ("stop", r"\b(end (the )?(session|call|application)|quit|goodbye|bye bye|exit)\b"),
     ("repeat", r"\b(repeat|say (that|it) again|pardon|come again)\b"),
     ("slower", r"\b(slower|slow down|too fast)\b"),

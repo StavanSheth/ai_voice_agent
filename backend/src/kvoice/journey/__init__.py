@@ -35,6 +35,7 @@ FIELD_WORDS = {"first name": "first_name", "last name": "last_name", "surname": 
 _FW = "|".join(sorted(map(re.escape, FIELD_WORDS), key=len, reverse=True))
 CHANGE_TO = re.compile(rf"\b(?:change|update|correct|edit)\s+(?:my\s+|the\s+)?({_FW})\b(?:\s+(?:to|is|as|=)\s+(.+))?", re.I)
 MY_X_IS = re.compile(rf"\bmy\s+({_FW})\s+is\s+(.+)", re.I)
+WAKE = re.compile(r"^\W*(ok(ay)?\s+)?(start|start talking|start the agent|start agent|resume|shuru karo)\W*$", re.I)
 LEAD = re.compile(rf"^(?:(?:my|the|it'?s|it is|this is|its)\s+)*(?:{_FW}|name)?\s*(?:is|=|:)?\s*", re.I)
 CHANGE = {"first name": "first_name", "name": "first_name", "last name": "last_name", "father's name": "father_name",
           "fathers name": "father_name", "father name": "father_name", "email": "email",
@@ -57,6 +58,7 @@ class State(TypedDict, total=False):
     handled: bool
     fields: dict
     ack: str
+    hushed: bool
 
 
 def parse_date(v):
@@ -91,6 +93,8 @@ class Journey:
     def turn(self, text, thread="demo"):
         self._thread = thread
         out = self.graph.invoke({"input": text}, {"configurable": {"thread_id": thread}})
+        if out.get("hushed"):  # taps still move the form on, but the agent stays silent until "start"
+            out["reply"] = []
         if not text.startswith(("tap:", "set:", "__")):
             self.talk.setdefault(thread, []).append({"user": mask(text), "agent": " ".join(out["reply"])[:300]})
             self.talk[thread] = self.talk[thread][-6:]
@@ -177,7 +181,8 @@ class Journey:
         getattr(self, "enter_" + screen)(s)
 
     def reset(self, s):
-        s.update(screen=None, step=None, data={}, retries=0, history=[], pending="", otp={}, ended=False, outcome="")
+        s.update(screen=None, step=None, data={}, retries=0, history=[], pending="", otp={}, ended=False, outcome="",
+                 hushed=False)
         self.enter(s, "splash")
 
     # ---- editing any field, by voice (Gemini "edit") or by typing in the form ("set:field=value") ----
@@ -282,6 +287,11 @@ class Journey:
         if not s.get("screen") or t == "__start__":
             self.reset(s)
             return s
+        if s.get("hushed") and not t.startswith(("tap:", "set:")):  # after "stop", only "start" wakes the agent
+            if WAKE.match(t):
+                s["hushed"] = False
+                self.again(s)
+            return s
         if t.startswith("tap:"):
             s["handled"] = s.get("ended", False)
             if s["handled"]:
@@ -321,7 +331,8 @@ class Journey:
         if otp_step and intent == "other_language":  # "chaar saat ek do" is an OTP answer
             intent = "answer"
         s["fields"], s["ack"] = {}, ""
-        if intent == "hush":  # "stop" / "ruko": the voice already stopped; just listen
+        if intent == "hush":  # "stop" / "ruko": the voice already stopped; stay quiet until the user says "start"
+            s["hushed"] = True
             return s
         if self.brain and not otp_step and not s.get("ended") and \
                 intent not in ("silence", "unclear", "sensitive", "stop", "repeat", "slower", "wait", "human"):

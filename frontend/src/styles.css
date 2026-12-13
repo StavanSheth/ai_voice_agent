@@ -214,3 +214,9 @@ body { background: #f4f5fa; }
 .say { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
 .say input { flex: 1; padding: 11px 12px; border: 1px solid #d6d9e3; border-radius: 10px; font: inherit; }
 .ghost { background: #fff; border: 1px solid #d6d9e3; border-radius: 10px; padding: 0 12px; cursor: pointer; font: inherit; }
+
+/* "stop" said: the agent waits for "start"; the hint sits just above the pause button */
+.toggle-wrap { position: relative; display: flex; }
+.hush-tip { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: #fff; color: #1f2937; border-radius: 10px; padding: 6px 12px; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.hush-tip::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: #fff; }

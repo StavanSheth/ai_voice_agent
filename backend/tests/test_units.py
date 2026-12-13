@@ -272,6 +272,9 @@ def test_stop_only_hushes_and_end_session_ends():
     j, out = play("happy", ["__start__"])
     out = j.turn("stop")
     assert not out["ended"] and out["reply"] == []
+    assert j.turn("")["reply"] == [] and j.turn("Stopping.")["reply"] == []  # stays quiet: no nagging
+    assert j.turn("yes")["reply"] == [] and j.turn("tap:submit")["reply"] == []  # only "start" wakes it
+    assert j.turn("start")["reply"]  # re-asks where it left off
     assert j.turn("end the session")["ended"]
 
 

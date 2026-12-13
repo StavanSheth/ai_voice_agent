@@ -59,7 +59,7 @@ export default function App() {
   async function handle(kind, payload) {
     if (kind === 'session') {
       setApp(fresh())
-      setMeta((m) => ({ ...m, sid: payload }))
+      setMeta((m) => ({ ...m, sid: payload, hushed: false }))
       setLog((l) => [...l, { who: 'sys', text: `New session ${payload}` }])
     } else if (kind === 'events') {
       for (const e of payload) {
@@ -75,6 +75,8 @@ export default function App() {
       setLog((l) => [...l, { who: kind, text: payload }])
     } else if (kind === 'status') {
       setMeta((m) => ({ ...m, status: payload }))
+    } else if (kind === 'hushed') {
+      setMeta((m) => ({ ...m, hushed: payload }))
     }
   }
 
@@ -99,7 +101,10 @@ export default function App() {
           <div><b>You:</b> {last('you')}</div>
         </div>
         <span className="subs-status">{STATUS[meta.online ? meta.status : 'offline'] ?? meta.status}</span>
-        <VoiceToggle paused={meta.status === 'stopped'} send={send} />
+        <div className="toggle-wrap">
+          {meta.hushed && meta.status !== 'stopped' && <div className="hush-tip" role="status">🔇 Agent paused · say <b>“start”</b> to continue</div>}
+          <VoiceToggle paused={meta.status === 'stopped'} send={send} />
+        </div>
         <button className={`fab fab-${meta.online ? meta.status : 'offline'}`} onClick={() => setOpen(!open)} aria-label="Conversation history">🎙</button>
       </footer>
       {open && <Side log={log} meta={meta} say={say} restart={() => send({ type: 'new_session' })} logEnd={logEnd} close={() => setOpen(false)} />}
