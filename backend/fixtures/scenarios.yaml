@@ -1,0 +1,42 @@
+# Scripted runs for each branch. Nested lists are flattened.
+# {otp} = the code on the popup, {bad_otp} = a wrong code. "tap:x" = a user tap on the mock screen.
+_blocks:
+  to_otp: &to_otp ["__start__", "yes", "tap:submit"]
+  to_perm: &to_perm [*to_otp, "{otp}", "yes", "yes", "tap:apply_now", "tap:read_accept"]
+  allow: &allow ["tap:allow_sms", "tap:allow_location", "tap:allow_phone"]
+  income: &income ["salaried", "analyst", "50000", "bank transfer", "2", "medical", "yes"]
+  consent: &consent ["tap:consent_1", "tap:consent_2", "tap:consent_3", "tap:consent_4", "tap:continue"]
+  to_pan: &to_pan [*to_perm, *allow, *income, *consent]
+  to_verify: &to_verify [*to_pan, "yes", "tap:authorise", "yes"]
+
+scenarios:
+  happy:
+    inputs: [*to_verify, "verify income", "HDFC", "{otp}", "yes", "tap:approve", "SMFG and Aditya", "done"]
+    expect: {outcome: complete, verified: true}
+  otp_wrong:
+    inputs: [*to_otp, "{bad_otp}", "yes", "{bad_otp}", "yes", "{bad_otp}", "yes"]
+    expect: {outcome: handoff, screen: otp}
+  otp_timeout:
+    overrides: {otp_expiry_s: -1}
+    inputs: [*to_otp, "{otp}", "resend", "{otp}", "resend", "{otp}"]
+    expect: {outcome: handoff, screen: otp}
+  permission_denied:
+    inputs: [*to_perm, "tap:deny_sms", "tap:deny_sms"]
+    expect: {outcome: permission_denied, screen: permissions}
+  pan_mismatch:
+    overrides: {pan_result: name_mismatch}
+    inputs: [*to_pan, "yes", "tap:authorise", "tap:authorise"]
+    expect: {outcome: handoff, screen: pan}
+  aa_decline:
+    inputs: [*to_verify, "verify", "HDFC", "{otp}", "yes", "tap:decline", "skip verification", "SMFG", "done"]
+    expect: {outcome: complete, verified: false}
+  low_income:
+    inputs: [*to_perm, *allow, "salaried", "analyst", "8000", "bank transfer", "1", "medical", "yes", *consent,
+             "yes", "tap:authorise", "yes", "skip"]
+    expect: {outcome: handoff, screen: eligibility}
+  skip_verification:
+    inputs: [*to_verify, "skip verification", "Si Creva, 1.5 lakh for 18 months", "done"]
+    expect: {outcome: complete, verified: false}
+  no_lender_selected:
+    inputs: [*to_verify, "skip", "done"]
+    expect: {outcome: "", screen: offers}

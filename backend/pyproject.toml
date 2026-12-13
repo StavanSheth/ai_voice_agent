@@ -1,0 +1,20 @@
+[project]
+name = "kvoice"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["langgraph", "rapidfuzz", "pyyaml", "fastapi", "uvicorn[standard]", "psycopg[binary]", "python-dotenv", "google-genai"]
+
+[project.optional-dependencies]
+voice = ["torch", "torchaudio", "faster-whisper", "silero-vad", "sounddevice", "soundfile", "kokoro"]
+
+dev = ["pytest", "httpx"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

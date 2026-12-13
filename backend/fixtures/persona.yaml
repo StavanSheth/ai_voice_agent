@@ -1,0 +1,10 @@
+# Dummy customer from the Conversion Flows Board. Not a real person.
+# PAN stays fake: the board's sample PAN could belong to a real taxpayer.
+first_name: Varun
+last_name: Sharma
+father_name: Rajesh Sharma
+email: varun.demo@example.com
+dob: "1995-04-12"
+mobile: "9876543210"
+pan: ABCPS1234D
+address: {flat: "S2-1202, Godrej Prime", line1: "Tilak Nagar", line2: "Mumbai, Maharashtra", landmark: "Tilak Nagar Station", pincode: "400701", residing_since: "2019"}

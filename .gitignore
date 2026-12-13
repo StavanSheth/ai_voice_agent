@@ -1,0 +1,12 @@
+.env
+backend/logs/
+backend/models/
+backend/tests/audio/
+database/data/
+database/postgres.log
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.wav

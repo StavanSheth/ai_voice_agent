@@ -1,0 +1,6 @@
+# MOCK RULES for the demo. Not Kissht policy and not these lenders' real terms.
+# Names as shown on the Conversion Flows Board; aliases are what STT may hear.
+- {name: SMFG India Credit Co Ltd, aliases: [smfg, s m f g, sumitomo], min_income: 15000, employment: [Salaried, Self employed], needs_verified: false, max_amount: 150000, rate: 24}
+- {name: SiCreva Capital Service Pvt Ltd, aliases: [sicreva, si creva, see creva, sea creva, creva], min_income: 25000, employment: [Salaried], needs_verified: false, max_amount: 200000, rate: 24}
+- {name: Aditya Birla Finance Capital, aliases: [aditya, birla], min_income: 30000, employment: [Salaried, Self employed], needs_verified: true, max_amount: 200000, rate: 22}
+- {name: Northern Arc Capital, aliases: [northern, arc], min_income: 60000, employment: [Self employed], needs_verified: false, max_amount: 200000, rate: 26}

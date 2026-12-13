@@ -1,0 +1,15 @@
+# Local answers, checked before the LLM. Matched when any key appears in a question.
+- keys: [ckyc, kyc]
+  answer: "CKYC is the government's central KYC registry. With your consent, the lender fetches your KYC record there so you don't upload documents again."
+- keys: [bureau, cibil, credit score]
+  answer: "The credit bureau holds your loan and card history. With your consent, lenders check it to decide on your offer."
+- keys: [safe, secure, data]
+  answer: "Your data is encrypted and used only for this loan application. This demo uses dummy data only."
+- keys: [otp, code]
+  answer: "The one-time code proves this phone number is yours. It is checked on this device and never shared."
+- keys: [account aggregator, finvu, aa]
+  answer: "An account aggregator shares your bank statement with the lender, only with your consent, so your income can be verified."
+- keys: [pan]
+  answer: "Your PAN is needed to check your identity and credit history. It can't be changed later, so it must be correct."
+- keys: [permission, sms, location]
+  answer: "SMS, location and phone access help the lender check your identity and assess your profile. You decide each one."

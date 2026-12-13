@@ -1,0 +1,56 @@
+scenario: happy          # happy, otp_wrong, otp_timeout, permission_denied, pan_mismatch, aa_decline, low_income, skip_verification, no_lender_selected
+max_retries: 3           # per screen, then human handoff
+allowlist: ["9876543210", "*"]   # "*" = any valid 10-digit mobile (editable in the demo)
+otp:
+  length: 4              # Figma shows 6 boxes; 4 was decided
+  expiry_s: 60           # board shows 0:20 auto-fetch; pending confirmation
+  max_attempts: 3
+  max_resends: 2
+offers:
+  default_amount: 100000
+  default_tenure: 12
+  min_amount: 60000
+  max_amount: 200000
+  tenures: [6, 12, 18]
+  basic_cap: 100000      # mock: unverified income gets at most this
+income_fields:   # options as on the Conversion Flows Board
+  - {id: employment, label: "Employment status", question: "What is your employment status?", options: [Salaried, Self employed, Student, Housewife, Unemployed]}
+  - {id: profession, label: "Profession", question: "What is your profession?", options: [Analyst, Software Engineer, Teacher, Doctor, Sales, Business, Other]}
+  - {id: monthly_income, label: "Monthly income", question: "What is your monthly income in rupees?", number: true, min: 1}
+  - {id: salary_mode, label: "Salary credit mode", question: "How is your salary credited?", options: [Bank Transfer, Cheque, Cash]}
+  - {id: earning_members, label: "No. of earning members", question: "How many earning members are in your family?", number: true, min: 1}
+  - {id: purpose, label: "Purpose of Loan", question: "What is the purpose of the loan?", options: [Medical Expenses, Shopping, Household Expenses, Utility Bill Payment, Educational Expenses, Travel, Business Purpose, Buying Insurance, Others]}
+audio:
+  in_rate: 16000
+  block: 512             # Silero VAD needs 512-sample frames at 16 kHz
+  vad_threshold: 0.5
+  endpoint_s: 0.6        # silence that ends a turn
+  endpoint_otp_s: 1.5    # longer while an OTP is expected; 0.9 cut people who pause between digits
+  no_speech_s: 10        # silence timeout -> "silence" turn
+  max_utterance_s: 15
+  barge_in: true         # talking over the agent stops it. Echo-safe without a headset via the three settings below
+  barge_vad: 0.85        # while the agent talks, speech must be this certain...
+  barge_ratio: 3.0       # ...and this many times louder than the agent's own echo in the mic...
+  barge_frames: 7        # ...for this many frames in a row (7 x 32 ms = ~0.22 s; 12 was too long for a short "stop")
+  echo_tail_s: 0.4       # room echo just after the agent stops is ignored
+stt:
+  model: large-v3-turbo
+  device: cuda
+  compute_type: int8_float16
+  fallback_model: small.en
+  fallback_compute: int8 # on CPU
+  beam_size: 1
+  otp_beam_size: 5       # OTP turns favour accuracy over ~200 ms
+  min_confidence: 0.35   # below this the turn is treated as unclear (correct OTPs scored 0.39-0.45)
+tts:
+  lang: a                # Kokoro American English; voice choice is an open item
+  voice: af_heart
+  speed: 1.0
+  slow_speed: 0.85
+  rate: 24000
+gemini:
+  model: gemini-3.5-flash-lite   # measured ~1.0 s; 3.1-flash-lite ~2.5 s; 2.5-flash-lite is closed to new users
+  timeout_s: 4
+  max_output_tokens: 100
+  rpm: 14               # measured: free tier allows 15 calls/min per project+model (scripts/probe_limits.py); one spare
+  rpd: null
