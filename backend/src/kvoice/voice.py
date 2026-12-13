@@ -8,6 +8,8 @@ import uuid
 
 from rapidfuzz import fuzz
 
+from kvoice.nlu import is_no, is_yes, match_option
+
 # heard on its own, these are noise or politeness, never an answer (seen live: "Ciao.", "Sorry.", "I'm sorry, I'm sorry.")
 FILLER = {"sorry", "im sorry", "im sorry im sorry", "ciao", "hmm", "huh", "ah", "uh", "um", "excuse me", "oh sorry", "okay sorry"}
 
@@ -94,7 +96,12 @@ class VoiceLoop:
         words = list(c.get("options", []))
         for v in c.get("fields", {}).values():
             words += v if isinstance(v, list) else []
-        return ", ".join(["yes", "no", "change", *words])
+        return ", ".join(["yes", "no", "change", "CIBIL", "KYC", "EMI", "RING", *words])
+
+    def _answer_like(self, text):
+        """Yes/no, a number, or one of the options the screen asked for: a reply, even if the agent just said those words."""
+        opts = [w.strip() for w in (self._hotwords() or "").split(",") if w.strip() and w.strip() not in ("yes", "no", "change")]
+        return is_yes(text) or is_no(text) or bool(re.search(r"\d", text)) or bool(opts and match_option(text, opts, 85))
 
     def _busy(self):
         return self.muted or self.player.playing
@@ -132,9 +139,17 @@ class VoiceLoop:
                 continue
             self.ui.post("status", "thinking")
             text, conf = self.stt.transcribe(audio, otp=numbers, hotwords=self._hotwords())
-            # no headset: the mic can hear the agent's own voice from the speakers, so drop near-copies of its last line
-            echo = self.said and fuzz.partial_ratio(text.lower(), self.said.lower()) > 85 and len(text) > 8
-            if echo or re.sub(r"[^a-z ]", "", text.lower()).strip() in FILLER:
+            # no headset: drop near-copies of the agent's own line ("Are you still?", "Thanks"), but never a real answer:
+            # "Self employed" is inside "You can say Salaried, Self employed..." and must get through
+            echo = (self.said and fuzz.partial_ratio(text.lower(), self.said.lower()) > 85
+                    and not self._answer_like(text))
+            # a mumble that cut the agent off is almost always its own echo: resume, don't say "Sorry, I didn't catch that"
+            # on noise, Whisper sometimes reads back its own hint list ("yes, no, change", "Travel, Business Purpose,")
+            parts = [x.strip().lower() for x in text.strip(" .").split(",") if x.strip()]
+            hint = {w.strip().lower() for w in (self._hotwords() or "").split(",")}
+            if len(parts) >= 3 and all(x in hint for x in parts[:-1]):
+                text = ""
+            if echo or (cut and conf < self.cfg["stt"]["min_confidence"]) or re.sub(r"[^a-z ]", "", text.lower()).strip() in FILLER:
                 text = ""
             if not text:
                 if cut and cut[0]:  # cut off by noise or filler: say the line again instead of going silent

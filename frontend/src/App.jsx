@@ -11,6 +11,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 function apply(s, e) {
   switch (e.type) {
     case 'show_screen':
+      if (e.screen === 'splash') return fresh()  // start over: clear the old form values too, not just the screen
       return { ...s, screen: e.screen, popup: null, phase: '', ended: e.screen === 'splash' ? null : s.ended }
     case 'fill':
       return { ...s, fields: { ...s.fields, [e.field]: e.value } }

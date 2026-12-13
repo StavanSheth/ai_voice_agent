@@ -10,7 +10,7 @@ from kvoice.core.config import ROOT
 
 # Whisper's classic inventions on noise, breath or room sound (seen live: "Thank you.", "Like.", "I'll see you next time.")
 HALLUCINATIONS = {"you", "thank you", "thanks for watching", "thank you for watching", "bye", "like", "so",
-                  "i'll see you next time", "see you next time", "until then", "okay", "oh", "uh", "um", "hmm"}
+                  "i'll see you next time", "thank you very much", "thank you so much", "amen", "see you next time", "until then", "okay", "oh", "uh", "um", "hmm"}
 
 
 class STT:

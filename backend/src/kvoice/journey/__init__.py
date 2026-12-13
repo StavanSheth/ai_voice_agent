@@ -328,6 +328,8 @@ class Journey:
             g = self.brain.understand(t, self.context(s), self.secrets(s))
             if g:
                 intent, arg = g["intent"], (g.get("reply") or "").strip()
+                if intent == "stop":  # only the explicit rule phrases end a session; an echoed "Bye." must not
+                    intent = "unclear"
                 said = (g.get("say") or "").strip()
                 if said and intent in ("unclear", "off_topic", "frustration", "spoken_consent", "skip_ahead"):
                     s["reply"].append(said)  # Gemini's own words: acknowledges and re-asks

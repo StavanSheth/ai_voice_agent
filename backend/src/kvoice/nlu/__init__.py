@@ -17,7 +17,7 @@ RULES = [
     ("skip_ahead", r"\b(skip ahead|jump to|show me the offers?|skip to)\b"),
     ("spoken_consent", r"\b(accept (it|them|all|for me)|tick (it|them)|you (accept|agree|tap|tick|allow|approve)"
                        r"|(agree|allow|approve) (it )?(for|on behalf of) me|i agree|i consent|i approve)\b"),
-    ("human", r"\b(connect|transfer|talk|speak)\b.*\b(human|person|agent|expert|executive|customer care)\b"),
+    ("human", r"\b(connect\w*|transfer\w*|talk|speak)\b.*\b(human|person|agent|expert|executive|customer care)\b"),
     ("frustration", r"\b(stupid|useless|annoying|frustrat\w*|waste of time|hate this|ridiculous)\b"),
     ("off_topic", r"\b(will i get|get approved|chances|guarantee\w*|best (loan|lender|offer)|which (loan|lender|offer) (is|should)"
                   r"|invest\w*|stock|weather|cricket|movie)\b"),
